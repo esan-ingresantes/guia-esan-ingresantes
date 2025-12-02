@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía del Ingresante ESAN 2026-1</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #0f172a; color: #e2e8f0; font-family: 'Montserrat', sans-serif; }
+        h1, h2, h3, h4 { font-family: 'Playfair Display', serif; }
+        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
+        .active-tab { background: #fbbf24; color: #0f172a; font-weight: bold; border-left: 4px solid white; }
+        ::-webkit-scrollbar { width: 6px; background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    </style>
+</head>
+<body class="h-screen flex flex-col md:flex-row overflow-hidden">
+
+    <aside class="w-full md:w-72 bg-slate-900 border-r border-slate-800 flex flex-col z-20 shadow-2xl">
+        <div class="p-6 border-b border-slate-800 flex items-center gap-3 cursor-pointer" onclick="renderContent('welcome')">
+            <div class="w-10 h-10 bg-yellow-500 rounded flex items-center justify-center text-2xl font-bold text-slate-900">UE</div>
+            <div>
+                <h1 class="text-white text-lg leading-none">ESAN</h1>
+                <p class="text-[10px] text-yellow-500 uppercase tracking-widest">Ingresantes 2026-1</p>
+            </div>
+        </div>
+        <div class="flex-1 overflow-y-auto py-2" id="menu-container"></div>
+        <div class="p-4 text-center text-xs text-slate-500 bg-slate-950">
+            Documento Oficial • 10 Páginas
+        </div>
+    </aside>
+
+    <main class="flex-1 relative bg-gradient-to-br from-slate-900 to-[#050a15] overflow-hidden flex flex-col">
+        <div class="h-16 border-b border-slate-800 flex items-center px-6 gap-4 bg-slate-900/90 backdrop-blur z-10">
+            <i data-lucide="search" class="text-slate-500"></i>
+            <input type="text" id="search" placeholder="Buscar (ej: costos, cronograma, inglés)..." class="bg-transparent w-full text-white focus:outline-none placeholder-slate-600">
+        </div>
+        
+        <div id="viewer" class="flex-1 overflow-y-auto p-6 md:p-10 scroll-smooth"></div>
+    </main>
+
+    <script>
+        // --- BASE DE DATOS ---
+        const db = {
+            welcome: {
+    title: "Inicio",
+    icon: "home",
+    html: `
+    <div class="max-w-4xl mx-auto text-center animate-[fadeIn_0.5s]">
+        <div class="relative w-full h-64 md:h-80 rounded-2xl overflow-hidden mb-8 shadow-2xl border border-slate-700">
+            <img src="https://www.ue.edu.pe/pregrado/images/2025%20pregrado/Blog%20UE%2016.png"
+                 class="w-full h-full object-cover opacity-80 hover:scale-105 transition-transform duration-700" 
+                 alt="Convocatoria ordinaria ESAN">
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent"></div>
+            <div class="absolute bottom-0 left-0 p-8 text-left">
+                <span class="bg-yellow-500 text-slate-900 text-xs font-bold px-2 py-1 rounded uppercase">Admisión 2026-1</span>
+                <h2 class="text-4xl text-white font-bold mt-2">Bienvenidos a la Excelencia</h2>
+            </div>
+        </div>
+        <h1 class="text-3xl text-white font-serif mb-4">Información para Ingresantes 2026-1</h1>
+        <p class="text-slate-400 mb-8">
+            En este catálogo interactivo encontrarás la información detallada del documento oficial: matrículas, pagos, beneficios, calendario académido y mucho más.
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-left">
+            <!-- I -->
+            <button onclick="renderContent('I')" class="glass p-4 rounded-xl hover:bg-slate-800 transition border-l-4 border-yellow-500">
+                <h3 class="font-bold text-white">📝 I. Matrícula</h3>
+                <p class="text-xs text-slate-400">Proceso de matrícula de ingresantes.</p>
+            </button>
+
+            <!-- II -->
+            <button onclick="renderContent('II')" class="glass p-4 rounded-xl hover:bg-slate-800 transition border-l-4 border-emerald-500">
+                <h3 class="font-bold text-white">💰 II. Escalas de pago</h3>
+                <p class="text-xs text-slate-400">Valor por crédito y cálculo de pensiones.</p>
+            </button>
+
+            <!-- III -->
+            <button onclick="renderContent('III')" class="glass p-4 rounded-xl hover:bg-slate-800 transition border-l-4 border-cyan-500">
+                <h3 class="font-bold text-white">💳 III. Cobros académicos</h3>
+                <p class="text-xs text-slate-400">Boletas, medios de pago y reportes.</p>
+            </button>
+
+            <!-- IV -->
+            <button onclick="renderContent('IV')" class="glass p-4 rounded-xl hover:bg-slate-800 transition border-l-4 border-fuchsia-500">
+                <h3 class="font-bold text-white">🎁 IV. Descuentos y beneficios</h3>
+                <p class="text-xs text-slate-400">Familiares ESAN, hermanos y pronto pago.</p>
+            </button>
+
+            <!-- V -->
+            <button onclick="renderContent('V')" class="glass p-4 rounded-xl hover:bg-slate-800 transition border-l-4 border-rose-500">
+                <h3 class="font-bold text-white">🔁 V. Convalidaciones</h3>
+                <p class="text-xs text-slate-400">Traslado externo y Bachillerato Internacional.</p>
+            </button>
+
+            <!-- VI -->
+            <button onclick="renderContent('VI')" class="glass p-4 rounded-xl hover:bg-slate-800 transition border-l-4 border-green-500">
+                <h3 class="font-bold text-white">🎓 VI. Nivelación universitaria</h3>
+                <p class="text-xs text-slate-400">Cursos, horarios y beneficios.</p>
+            </button>
+
+            <!-- VII -->
+            <button onclick="renderContent('VII')" class="glass p-4 rounded-xl hover:bg-slate-800 transition border-l-4 border-orange-500">
+                <h3 class="font-bold text-white">📊 VII. Exámenes de suficiencia</h3>
+                <p class="text-xs text-slate-400">Matemáticas y Comunicación.</p>
+            </button>
+
+            <!-- VIII -->
+            <button onclick="renderContent('VIII')" class="glass p-4 rounded-xl hover:bg-slate-800 transition border-l-4 border-indigo-500">
+                <h3 class="font-bold text-white">📚 VIII. Cursos de extensión</h3>
+                <p class="text-xs text-slate-400">Opciones para complementar tu formación.</p>
+            </button>
+
+            <!-- IX -->
+            <button onclick="renderContent('IX')" class="glass p-4 rounded-xl hover:bg-slate-800 transition border-l-4 border-sky-500">
+                <h3 class="font-bold text-white">🌎 IX. Idioma inglés</h3>
+                <p class="text-xs text-slate-400">Examen clasificatorio y centro de idiomas.</p>
+            </button>
+
+            <!-- X -->
+            <button onclick="renderContent('X')" class="glass p-4 rounded-xl hover:bg-slate-800 transition border-l-4 border-red-500">
+                <h3 class="font-bold text-white">🧾 X. Reserva, renuncia o retiro</h3>
+                <p class="text-xs text-slate-400">Trámites para postergar o dejar estudios.</p>
+            </button>
+
+            <!-- XI -->
+            <button onclick="renderContent('XI')" class="glass p-4 rounded-xl hover:bg-slate-800 transition border-l-4 border-lime-500">
+                <h3 class="font-bold text-white">☎️ XI. Directorio</h3>
+                <p class="text-xs text-slate-400">Correos y anexos de contacto.</p>
+            </button>
+
+            <!-- XII -->
+            <button onclick="renderContent('XII')" class="glass p-4 rounded-xl hover:bg-slate-800 transition border-l-4 border-blue-500">
+                <h3 class="font-bold text-white">📅 XII. Calendario académico</h3>
+                <p class="text-xs text-slate-400">Fechas clave del ciclo 2026-1.</p>
+            </button>
+        </div>
+    </div>`
+},
+
+            // I. MATRÍCULA
+            I: {
+                title: "I. Matrícula",
+                icon: "file-check",
+                html: `
+                <div class="max-w-4xl mx-auto animate-[fadeIn_0.5s]">
+                    <h2 class="text-3xl text-white font-serif mb-6">I. Proceso de Matrícula</h2>
+                    <div class="glass p-8 rounded-xl space-y-6">
+                        <p class="text-lg text-slate-300">
+                            La Universidad realiza la matrícula de los alumnos ingresantes y 
+                            <span class="text-yellow-400 font-semibold">los horarios se reciben durante las sesiones de inducción.</span>
+                            A continuación, se detallan las condiciones según el tipo de ingresante.
+                        </p>
+
+                        <ul class="list-disc pl-6 space-y-4 text-slate-300">
+                            <li>
+                                <p><strong>Ingresante Regular:</strong></p>
+                                <ul class="list-disc pl-6 space-y-1">
+                                    <li>Debe pagar la primera boleta.</li>
+                                    <li>Debe presentar toda la documentación solicitada en el proceso de admisión.</li>
+                                    <li>Se considera ingresante a quien aprobó el proceso de admisión y cumplió con los requisitos del Reglamento de Admisión.</li>
+                                </ul>
+                            </li>
+
+                            <li>
+                                <p class="mt-2"><strong>Ingresante por Traslado Externo o Bachillerato Internacional:</strong></p>
+                                <ul class="list-disc pl-6 space-y-1">
+                                    <li>Se registran las convalidaciones correspondientes.</li>
+                                    <li>Se envía el Acta de Convalidación al estudiante.</li>
+                                    <li>La matrícula se realiza según su plan de estudios.</li>
+                                </ul>
+                            </li>
+
+                            <li>
+                                <p class="mt-2"><strong>Formalización de Matrícula:</strong></p>
+                                <ul class="list-disc pl-6 space-y-1">
+                                    <li>Se completa cuando el alumno paga la primera boleta y el derecho de matrícula.</li>
+                                </ul>
+                            </li>
+                        </ul>
+
+                        <p class="text-lg text-slate-300">
+                            Es ingresante del Pregrado de la Universidad ESAN aquel que ha aprobado los procedimientos de admisión de la universidad y cumple con la presentación de los requisitos establecidos en el Reglamento de Admisión.
+                        </p>
+
+                        <div class="bg-blue-900/20 p-4 rounded border border-blue-500/30 text-sm text-blue-200">
+                            <i data-lucide="info" class="inline w-4 h-4 mr-2"></i>
+                            Excepcionalmente, se permitirá matrícula extemporánea hasta el 30 de marzo (sujeto a vacantes).
+                        </div>
+                    </div>
+                </div>`
+            },
+
+            // II. ESCALAS DE PAGO
+           II: {
+    title: "II. Escalas de Pago",
+    icon: "dollar-sign",
+    html: `
+    <div class="max-w-4xl mx-auto animate-[fadeIn_0.5s] space-y-8">
+        <h2 class="text-3xl text-white font-serif">II. Escalas de Pago</h2>
+
+        <p class="text-slate-300">
+            La institución cuenta con <span class="text-yellow-400 font-semibold">cinco escalas de pago</span> para los derechos académicos. 
+            Cada escala define un valor por crédito académico.
+        </p>
+
+        <h3 class="text-xl text-yellow-400 font-semibold mb-3 font-serif">
+                        Tabla de escalas por crédito
+                    </h3>
+
+        <div class="overflow-hidden rounded-lg border border-slate-700">
+            <table class="w-full text-left text-slate-300">
+                <thead class="bg-slate-950 text-white uppercase text-xs">
+                    <tr>
+                        <th class="p-4">Escala</th>
+                        <th class="p-4 text-right">Valor crédito (S/.)</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800 bg-slate-900">
+                    <tr><td class="p-4 font-semibold">Escala H</td><td class="p-4 text-right text-yellow-500 font-mono text-lg">400.00</td></tr>
+                    <tr><td class="p-4 font-semibold">Escala I</td><td class="p-4 text-right text-yellow-500 font-mono text-lg">486.00</td></tr>
+                    <tr><td class="p-4 font-semibold">Escala J</td><td class="p-4 text-right text-yellow-500 font-mono text-lg">601.00</td></tr>
+                    <tr><td class="p-4 font-semibold">Escala K</td><td class="p-4 text-right text-yellow-500 font-mono text-lg">728.00</td></tr>
+                    <tr><td class="p-4 font-semibold">Escala L</td><td class="p-4 text-right text-yellow-500 font-mono text-lg">924.00</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p class="text-xs text-slate-400">
+            <span class="font-semibold">Nota:</span> Estos costos corresponden al año <span class="font-semibold">2026</span>. 
+            Las pensiones podrán incrementarse conforme a necesidades institucionales, inflación y variación de precios 
+            de bienes y servicios, respetando las disposiciones legales vigentes.
+        </p>
+
+        <!-- Cálculo del pago del semestre -->
+        <div class="glass p-6 rounded-xl space-y-3 border-2 border-cyan-500/70">
+            <h3 class="text-xl text-white font-serif">Cálculo del pago del semestre</h3>
+            <p class="text-slate-300">
+                Una vez asignada la escala de pago, el monto total del semestre se calcula considerando:
+            </p>
+            <ol class="list-decimal pl-6 text-slate-300 space-y-1">
+                <li>La escala de pago asignada.</li>
+                <li>El número de créditos matriculados.</li>
+            </ol>
+            <ul class="list-disc pl-6 text-slate-300 space-y-1">
+                <li>En el primer semestre el estudiante debe matricularse en todos los cursos establecidos en el plan de estudios.</li>
+                <li>A partir del segundo semestre puede elegir la cantidad de créditos que desea llevar.</li>
+            </ul>
+        </div>
+
+        <!-- Asignación y revisión de escala -->
+        <div class="grid md:grid-cols-2 gap-6">
+            <div class="glass p-6 rounded-xl space-y-2 border-2 border-indigo-500/70">
+                <h3 class="text-lg text-white font-serif">Asignación de escala según el colegio</h3>
+                <ul class="list-disc pl-6 text-slate-300 space-y-1">
+                    <li>La escala de pago depende de la categoría del colegio de procedencia.</li>
+                    <li>Los estudiantes que provienen de colegios del extranjero serán asignados directamente a la escala L.</li>
+                </ul>
+            </div>
+            <div class="glass p-6 rounded-xl space-y-2 border-2 border-emerald-500/70">
+                <h3 class="text-lg text-white font-serif">Solicitud de revisión de escala</h3>
+                <ul class="list-disc pl-6 text-slate-300 space-y-1">
+                    <li>Se puede solicitar una revisión enviando un correo a: 
+                        <a href="mailto:categorizacion@ue.edu.pe" class="font-semibold text-yellow-400 hover:underline">categorizacion@ue.edu.pe</a>.
+                    </li>
+                    <li>Plazo: durante las cuatro primeras semanas de clases del ciclo regular.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Importante en caja azul como el aviso de matrícula -->
+        <div class="bg-blue-900/20 p-4 rounded border border-blue-500/30 text-sm text-blue-200">
+            <div class="flex items-start gap-3">
+                <i data-lucide="info" class="w-4 h-4 mt-0.5"></i>
+                <div>
+                    <p class="font-semibold mb-1">Importante:</p>
+                    <ul class="list-disc pl-5 space-y-1 text-blue-100">
+                        <li>La evaluación no garantiza un cambio de escala.</li>
+                        <li>Los resultados se comunicarán al finalizar el semestre en el que se solicitó la revisión.</li>
+                        <li>De aprobarse, el cambio se aplicará a partir del siguiente semestre.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>`
+},
+
+
+            // III. COBROS
+III: {
+    title: "III. Cobros Académicos",
+    icon: "credit-card",
+    html: `
+    <div class="max-w-5xl mx-auto animate-[fadeIn_0.5s]">
+        <h2 class="text-3xl text-white font-serif mb-6">III. Cobros por concepto de servicios académicos</h2>
+        
+        <div class="grid md:grid-cols-3 gap-6 mb-8">
+            <!-- Tarjeta: Derecho de matrícula -->
+            <div class="glass p-6 rounded-xl border-t-4 border-yellow-500">
+                <h3 class="text-slate-400 text-xs uppercase font-bold">Derecho de matrícula</h3>
+                <p class="text-3xl text-white font-bold my-2">S/ 375.00</p>
+                <p class="text-[11px] text-slate-400">
+                    Pago ÚNICO por semestre. Se cancela al inicio de cada periodo académico y no es reembolsable.
+                </p>
+            </div>
+
+            <!-- Tarjeta: Sistema de Boletas (Pensiones) -->
+            <div class="col-span-2 glass p-6 rounded-xl">
+                <h3 class="text-white font-bold mb-4">Sistema de Boletas (Pensiones)</h3>
+                <div class="space-y-3 text-sm text-slate-300">
+                    <div class="flex justify-between border-b border-slate-700 pb-1">
+                        <span class="font-semibold">1ra boleta</span>
+                        <span class="text-right">
+                            Matrícula + (Valor de 4 créditos académicos)
+                        </span>
+                    </div>
+                    <div class="flex justify-between border-b border-slate-700 pb-1">
+                        <span class="font-semibold">2da boleta</span>
+                        <span class="text-right">
+                            Valor de 5 créditos académicos
+                        </span>
+                    </div>
+                    <div class="flex justify-between pb-1">
+                        <span class="font-semibold">3ra, 4ta y 5ta boleta</span>
+                        <span class="text-right">
+                            N° de créditos por pagar = (N° de créditos restantes) / 3 <br>
+Monto a pagar = (Valor del Crédito) * (N° de créditos por pagar)
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <p class="text-xs text-slate-400 mb-4">
+            El pago de la boleta es requisito indispensable para efectuar la matrícula. 
+            Si el alumno accede a un descuento promocional, se aplican los lineamientos de descuento comercial vigentes.
+            Los costos indicados no incluyen separatas ni libros.
+        </p>
+        
+        <h3 class="text-white font-bold mb-4">Medios de pago</h3>
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6 text-sm">
+            <div class="glass p-4 rounded-xl border-2 border-purple-500/70">
+                <h4 class="font-bold text-white mb-1">YAPE</h4>
+                <ul class="text-xs text-slate-300 list-disc pl-4 space-y-1">
+                    <li>Ingresar a la app Yape.</li>
+                    <li>Seleccionar "Yapear servicios" y luego "Educación".</li>
+                    <li>Elegir "ESAN" y el servicio "Pregrado soles".</li>
+                    <li>Ingresar código de alumno y elegir el recibo a pagar.</li>
+                </ul>
+            </div>
+            <div class="glass p-4 rounded-xl border-2 border-orange-500/70">
+                <h4 class="font-bold text-white mb-1">BCP</h4>
+                <ul class="text-xs text-slate-300 list-disc pl-4 space-y-1">
+                    <li>Seleccionar la opción "Pagar servicio".</li>
+                    <li>Servicio: Universidad ESAN / PREGRADO PENSIONES SOLES.</li>
+                    <li>Ingresar código de alumno y seleccionar la boleta.</li>
+                    <li>Código de agente para banca móvil y agentes: 02849.</li>
+                </ul>
+            </div>
+            <div class="glass p-4 rounded-xl border-2 border-blue-500/70">
+                <h4 class="font-bold text-white mb-1">BBVA</h4>
+                <ul class="text-xs text-slate-300 list-disc pl-4 space-y-1">
+                    <li>Opción "Pagar servicio".</li>
+                    <li>Servicio: UESAN PREGRADO PENSIONES SOL.</li>
+                    <li>Ingresar código de alumno y seleccionar la boleta.</li>
+                </ul>
+            </div>
+            <div class="glass p-4 rounded-xl border-2 border-yellow-500/70">
+                <h4 class="font-bold text-white mb-1">VISA</h4>
+                <ul class="text-xs text-slate-300 list-disc pl-4 space-y-1">
+                    <li>Ruta: Inicio / Mi Portal / Enlaces / Pagos Visa.</li>
+                    <li>También se puede ingresar a 
+                        <a href="https://pagos.esan.edu.pe" target="_blank" class="underline">pagos.esan.edu.pe</a>.
+                    </li>
+                    <li>Ingresar código de alumno (SAP) y DNI.</li>
+                    <li>Pago con tarjeta de débito o crédito.</li>
+                </ul>
+            </div>
+        </div>
+
+        <h3 class="text-white font-bold mb-2">Reportes a centrales de riesgo</h3>
+       <div class="bg-blue-900/20 p-4 rounded border border-blue-500/30 text-sm text-blue-200">
+                            <i data-lucide="info" class="inline w-4 h-4 mr-2"></i>
+                            En caso de incumplimiento en el pago de boletas vencidas, la Universidad ESAN puede iniciar acciones de 
+                            recuperación de deuda, tercerizar la cobranza o transferir derechos de cobro a terceros, respetando la 
+                            normativa de protección de datos personales. También está facultada a informar a las centrales de riesgo 
+                            sobre dichos incumplimientos.
+               </div>
+    </div>`
+},
+
+
+        // IV. DESCUENTOS
+IV: {
+    title: "IV. Descuentos y Beneficios",
+    icon: "percent",
+    html: `
+    <div class="max-w-4xl mx-auto animate-[fadeIn_0.5s]">
+        <h2 class="text-3xl text-white font-serif mb-6">IV. Políticas de descuentos y beneficios</h2>
+        
+        <p class="text-slate-300 mb-4">
+            Para el pago de las pensiones por derechos académicos se aplica la política de descuentos y beneficios
+            vigente para hijos, cónyuges y hermanos de alumnos y egresados.
+        </p>
+
+        <!-- 1. Familiares ESAN -->
+        <div class="glass p-6 rounded-xl mb-6 space-y-4 border-2 border-yellow-500/60">
+            <div class="flex items-center gap-2">
+                <i data-lucide="users" class="w-5 h-5 text-yellow-400"></i>
+                <h3 class="text-yellow-400 font-semibold text-xl font-serif">
+                    Familiares ESAN
+                </h3>
+            </div>
+            <p class="text-sm text-slate-300">
+                Se aplica sobre los derechos académicos según el programa del familiar:
+            </p>
+            <div class="grid md:grid-cols-4 gap-3 text-center text-xs text-slate-200">
+                <div class="bg-slate-900 p-3 rounded border border-slate-700">
+                    <p class="text-2xl font-bold text-yellow-400">30%</p>
+                    <p class="mt-1">Hijos y cónyuge de graduados del MBA de ESAN.</p>
+                </div>
+                <div class="bg-slate-900 p-3 rounded border border-slate-700">
+                    <p class="text-2xl font-bold text-yellow-400">25%</p>
+                    <p class="mt-1">Hijos y cónyuge de graduados de maestrías especializadas.</p>
+                </div>
+<div class="bg-slate-900 p-3 rounded border border-slate-700">
+                    <p class="text-2xl font-bold text-yellow-400">15%</p>
+                    <p class="mt-1">Hijos y cónyuge de alumnos de maestrías en curso, sin deuda vigente.</p>
+                </div>                
+<div class="bg-slate-900 p-3 rounded border border-slate-700">
+                    <p class="text-2xl font-bold text-yellow-400">10%</p>
+                    <p class="mt-1">Hijos y cónyuge de egresados de programas PADE.</p>
+                </div>
+                
+            </div>
+        </div>
+
+        <!-- 2. Reglas generales -->
+        <div class="glass p-6 rounded-xl mb-6">
+            <h3 class="text-white font-serif text-xl mb-3">Reglas generales de aplicación</h3>
+            <ul class="list-disc pl-6 text-sm text-slate-300 space-y-1">
+                <li>En el primer semestre el beneficio se aplica desde la tercera boleta, con carácter retroactivo. Desde el segundo semestre, desde la primera boleta.</li>
+                <li>El descuento se aplica sobre el valor de cada cuota, según la escala asignada.</li>
+                <li>Solo se aplica a los primeros 200 créditos académicos matriculados.</li>
+                <li>Se activa desde el semestre en que se solicita, sin efecto retroactivo.</li>
+                <li>No es acumulable con otros descuentos comerciales.</li>
+            </ul>
+        </div>
+
+                <!-- 3 y 4. Hermanos + Pronto pago -->
+        <div class="grid md:grid-cols-2 gap-6 mb-6">
+            <div class="glass p-6 rounded-xl border-2 border-blue-500/70">
+                <h3 class="text-white font-serif text-xl mb-3">Beneficio para hermanos en pregrado</h3>
+                <ul class="list-disc pl-6 text-sm text-slate-300 space-y-1">
+                    <li>Cuando dos o más hermanos estudian pregrado en ESAN en un mismo semestre, se reduce en un nivel la escala de pago asignada.</li>
+                    <li>La reducción aplica para escalas entre I y L (no aplica para H).</li>
+                    <li>Se aplica desde la tercera boleta de manera retroactiva.</li>
+                    <li>Si uno de los hermanos deja de estudiar, el beneficio se pierde y se vuelve a la escala original.</li>
+                    <li>Es necesario solicitar el beneficio en las fechas indicadas en la plataforma virtual.</li>
+                </ul>
+            </div>
+
+            <div class="glass p-6 rounded-xl border-2 border-green-500/70">
+                <h3 class="text-white font-serif text-xl mb-3">Descuento por pronto pago</h3>
+                <ul class="list-disc pl-6 text-sm text-slate-300 space-y-1">
+                    <li>Si el alumno paga el costo total del semestre, recibe un <strong>8 % de descuento</strong>.</li>
+                    <li>No aplica sobre el derecho de matrícula.</li>
+                    <li>No es acumulable con descuentos comerciales por boleta.</li>
+                    <li>Más información: 
+                        <a href="mailto:finanzaspregrado@ue.edu.pe" class="text-yellow-400 hover:underline">finanzaspregrado@ue.edu.pe</a>.
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+
+        <!-- 5. Devoluciones -->
+        <div class="glass p-6 rounded-xl mb-4">
+            <h3 class="text-white font-serif text-xl mb-2">Devoluciones</h3>
+            <p class="text-sm text-slate-300 mb-2">
+                Todo trámite de devolución genera gastos administrativos que se cobran o se descuentan del monto a devolver.
+            </p>
+            <ul class="list-disc pl-6 text-sm text-slate-300 space-y-1">
+                <li>El alumno debe indicar una cuenta bancaria para el depósito correspondiente.</li>
+                <li>Si la devolución se realiza mediante cheque de gerencia, se descuenta un monto adicional.</li>
+                <li>El trámite puede demorar hasta 45 días hábiles desde que se entrega el formato en la Oficina de Finanzas.</li>
+            </ul>
+        </div>
+
+        <!-- 6. Gastos administrativos (mismo formato que Devoluciones) -->
+        <div class="glass p-6 rounded-xl mb-4">
+            <h3 class="text-white font-serif text-xl mb-2">Gastos administrativos</h3>
+            <p class="text-sm text-slate-300">
+                Son cargos por devoluciones y servicios adicionales que el alumno solicita y que no están incluidos en la matrícula
+                ni en los derechos académicos. El costo referencial es de <strong>S/ 38.00</strong> por trámite.
+            </p>
+        </div>
+    </div>`
+},
+
+
+
+// V. CONVALIDACIONES
+V: {
+    title: "V. Convalidaciones",
+    icon: "arrow-right-left",
+    html: `
+    <div class="max-w-4xl mx-auto animate-[fadeIn_0.5s]">
+        <h2 class="text-3xl text-white font-serif mb-6">
+            V. Convalidaciones por Traslado Externo y Bachillerato Internacional
+        </h2>
+
+        <!-- Traslado Externo -->
+        <div class="glass p-6 rounded-xl mb-6 space-y-3 border-2 border-blue-500/70">
+            <h3 class="text-white font-bold text-lg">Traslado Externo</h3>
+            <ul class="list-disc pl-6 text-sm text-slate-300 space-y-1">
+                <li>Presentar un expediente de convalidación con costo de <strong>S/ 100.00</strong>, no reembolsable.</li>
+                <li>El pago se realiza en la cuenta indicada por la Universidad.</li>
+                <li>
+                    El expediente debe incluir syllabus de los cursos, certificados de notas y de conducta originales,
+                    visados y sellados por la autoridad correspondiente.
+                </li>
+                <li>
+                    El expediente se presenta en el Área de Servicios Académicos junto con la boleta de pago.
+                </li>
+            </ul>
+            <p class="text-sm text-slate-300">
+                El Comité de Convalidaciones revisa el expediente, define los cursos convalidados y comunica el resultado
+                al alumno por correo institucional. Para completar el proceso se debe cancelar tanto el derecho de
+                presentación del expediente como el pago por cada curso convalidado.
+            </p>
+        </div>
+
+        <!-- Bachillerato Internacional -->
+        <div class="glass p-6 rounded-xl mb-6 space-y-3 border-2 border-green-500/70">
+            <h3 class="text-white font-bold text-lg">Bachillerato Internacional</h3>
+            <p class="text-sm text-slate-300">
+                Los ingresantes por programas de Bachillerato Internacional pueden convalidar asignaturas según los cursos
+                aprobados y la especialidad a la que postulan. El Comité de Convalidaciones evalúa los documentos y emite
+                el dictamen de cursos convalidados. Con base en ello, el alumno es matriculado en los cursos que
+                correspondan a su plan de estudios.
+            </p>
+            <p class="text-xs text-slate-400">
+                Más información en el portal institucional:
+                <a href="https://www.ue.edu.pe/pregrado" target="_blank" class="text-yellow-400 underline">
+                    ue.edu.pe / Modalidades de ingreso / Bachillerato Internacional
+                </a>.
+            </p>
+        </div>
+
+        <!-- Pagos por convalidaciones -->
+        <h3 class="text-white font-serif text-xl mb-2">Pagos por concepto de convalidaciones</h3>
+        <p class="text-sm text-slate-300 mb-4">
+            Para finalizar la convalidación se debe pagar el derecho por curso convalidado. El monto equivale al
+            <strong>50 % del valor del crédito</strong> según la escala asignada.
+        </p>
+
+        <div class="overflow-hidden rounded border border-slate-700">
+            <table class="w-full text-left text-sm text-slate-300">
+                <thead class="bg-slate-950 text-white">
+                    <tr>
+                        <th class="p-3">Escala</th>
+                        <th class="p-3 text-right">Valor de crédito (S/.)</th>
+                        <th class="p-3 text-right">Derecho de convalidación por curso (S/.)</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-700 bg-slate-900">
+                    <tr><td class="p-3">H</td><td class="p-3 text-right">400.00</td><td class="p-3 text-right text-yellow-400">200.00</td></tr>
+                    <tr><td class="p-3">I</td><td class="p-3 text-right">486.00</td><td class="p-3 text-right text-yellow-400">243.00</td></tr>
+                    <tr><td class="p-3">J</td><td class="p-3 text-right">601.00</td><td class="p-3 text-right text-yellow-400">300.50</td></tr>
+                    <tr><td class="p-3">K</td><td class="p-3 text-right">728.00</td><td class="p-3 text-right text-yellow-400">364.00</td></tr>
+                    <tr><td class="p-3">L</td><td class="p-3 text-right">924.00</td><td class="p-3 text-right text-yellow-400">462.00</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>`
+},
+
+
+            // VI. NIVELACIÓN
+VI: {
+    title: "VI. Nivelación Universitaria",
+    icon: "book-open",
+    html: `
+
+<div class="max-w-4xl mx-auto animate-[fadeIn_0.5s]">
+        <h2 class="text-3xl text-white font-serif mb-6">
+            VI. Nivelación Universitaria
+        </h2>
+    <div class="max-w-5xl mx-auto animate-[fadeIn_0.5s]">
+
+        <!-- Banner de beneficio -->
+        <div class="bg-gradient-to-r from-yellow-500 to-yellow-600 text-slate-900 p-6 rounded-xl shadow-lg mb-8">
+            <h2 class="font-bold text-2xl font-serif">¡Beneficio Exclusivo!</h2>
+            <p class="font-bold text-lg">Costo cero (S/. 0) para prematriculados</p>
+            <p class="text-sm">Ahorro referencial: S/ 2,100.00.</p>
+        </div>
+
+        <!-- Objetivo, cursos e inscripción -->
+        <div class="glass p-6 rounded-xl mb-8 space-y-4">
+            <h3 class="text-white font-bold">Objetivo del programa</h3>
+            <p class="text-sm text-slate-300">
+                La Nivelación Universitaria busca que el alumno ingresante refuerce competencias académicas básicas
+                y se identifique con la Universidad, sus docentes, compañeros y equipos administrativos,
+                para favorecer un inicio exitoso de su vida universitaria.
+            </p>
+
+            <div class="grid md:grid-cols-2 gap-4 text-sm text-slate-300">
+                <div>
+                    <h4 class="text-white font-semibold mb-1">Cursos y seminarios</h4>
+                    <ul class="list-disc pl-6 space-y-1">
+                        <li>Matemática.</li>
+                        <li>Comunicación.</li>
+                        <li>Seminario de competencias sociales.</li>
+                        <li>Seminario de competencias digitales.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-1">Inscripción y costo</h4>
+                    <ul class="list-disc pl-6 space-y-1">
+                        <li>Requisito: Haber pagado la primera boleta académica.</li>
+                        <li>El alumno debe solicitar el formato de inscripción y remitirlo a su asesor de ventas.</li>
+                        <li>Para prematriculados, el programa tiene descuento del 100 % (valor referencial S/ 2,100.00).</li>
+                        <li>La apertura de horarios depende del número de inscritos.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cronograma y horarios 2026-1 -->
+        <h3 class="text-white font-serif text-xl mb-3">Cronograma y horarios 2026-1</h3>
+        <div class="grid lg:grid-cols-2 gap-6 mb-6">
+            <div class="space-y-3">
+                <div class="glass p-4 rounded border-l-4 border-blue-500 text-sm">
+                    <div class="flex justify-between text-white font-bold">
+                        <span>Ciclo regular 1</span>
+                        <span class="text-red-300 text-xs">Inscripción hasta: 14 de Oct de 2025, 12:30 hrs</span>
+                    </div>
+                    <p class="text-slate-300 text-xs mt-1">
+                        Inicio: Miércoles 15 de octubre de 2025 - Fin: Jueves 13 de noviembre de 2025
+                    </p>
+                    <p class="text-slate-400 text-xs mt-1">
+    Horario 1: Lunes a Viernes de 9:00 am a 1:00 pm<br>
+    Horario 2: Lunes a Viernes de 4:00 pm a 8:00 pm
+</p>
+
+                </div>
+
+                <div class="glass p-4 rounded border-l-4 border-blue-500 text-sm">
+                    <div class="flex justify-between text-white font-bold">
+                        <span>Ciclo regular 2</span>
+                        <span class="text-red-300 text-xs">Inscripción hasta: 13 de Nov de 2025, 12:30 hrs</span>
+                    </div>
+                    <p class="text-slate-300 text-xs mt-1">
+                        Inicio: Viernes 14 de noviembre de 2025 - Fin: Martes 16 de diciembre de 2025
+                    </p>
+                    <p class="text-slate-400 text-xs mt-1">
+    Horario 1: Lunes a Viernes de 9:00 am a 1:00 pm<br>
+    Horario 2: Lunes a Viernes de 4:00 pm a 8:00 pm
+</p>
+
+                </div>
+            </div>
+
+            <div class="space-y-3">
+                <div class="glass p-4 rounded border-l-4 border-blue-500 text-sm">
+                    <div class="flex justify-between text-white font-bold">
+                        <span>Ciclo regular 3</span>
+                        <span class="text-red-300 text-xs">Inscripción hasta: 14 de Ene de 2026, 12:30 hrs</span>
+                    </div>
+                    <p class="text-slate-300 text-xs mt-1">
+                        Inicio: Jueves 15 de enero de 2026 - Fin: Jueves 12 de febrero de 2026
+                    </p>
+                    <p class="text-slate-400 text-xs mt-1">
+    Horario 1: Lunes a Viernes de 9:00 am a 1:00 pm<br>
+    Horario 2: Lunes a Viernes de 4:00 pm a 8:00 pm
+</p>
+
+                </div>
+
+                <div class="glass p-4 rounded border-l-4 border-yellow-500 text-sm">
+                    <div class="flex justify-between text-white font-bold">
+                        <span>Ciclo Intensivo</span>
+                        <span class="text-red-300 text-xs">Inscripción hasta: 13 de Feb de 2026, 12:30</span>
+                    </div>
+                    <p class="text-slate-300 text-xs mt-1">
+                        Inicio: Lunes 16 de febrero de 2026 - Fin: Viernes 6 de marzo de 2026
+                    </p>
+                    <p class="text-slate-400 text-xs mt-1">
+    Horario 1: Lunes a Sábados de 9:00 am a 1:00 pm<br>
+    Horario 2: Lunes a Viernes de 4:00 pm a 8:00 pm y Sábados de 9:00 am a 1:00 pm
+</p>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Notas finales -->
+        <div class="bg-slate-900/60 p-4 rounded border border-slate-700 text-sm text-slate-200 space-y-2">
+            <p>
+                Los alumnos que aprueben Matemática y Comunicación en la Nivelación Universitaria son exonerados
+                de las asignaturas de ciclo cero correspondientes en su plan de estudios.
+            </p>
+            <p>
+                En caso de retiro del programa, el pago de la primera boleta puede trasladarse al pago del Programa
+                de Nivelación Universitaria, según las condiciones del formato de inscripción.
+            </p>
+        </div>
+    </div>`
+},
+
+            // VII. EXÁMENES DE SUFICIENCIA
+VII: {
+    title: "VII. Exámenes de Suficiencia",
+    icon: "graduation-cap",
+    html: `
+    <div class="max-w-4xl mx-auto animate-[fadeIn_0.5s]">
+        <h2 class="text-3xl text-white font-serif mb-6">
+            VII. Exámenes de Suficiencia: Matemáticas y Comunicación
+        </h2>
+
+<!-- Banner de beneficio -->
+        <div class="bg-gradient-to-r from-yellow-500 to-yellow-600 text-slate-900 p-6 rounded-xl shadow-lg mb-8"> 
+            <p class="font-bold text-lg">¡La evaluación es costo cero (S/. 0)!</p> 
+        </div>
+
+        <!-- Descripción general -->
+        <div class="glass p-6 rounded-xl mb-6 space-y-2">
+            <p class="text-slate-300 text-sm">
+                Los alumnos ingresantes al ciclo 2026-1 rinden exámenes de suficiencia en
+                <strong>Matemáticas</strong> y <strong>Comunicación</strong>, de forma presencial en el campus ESAN.
+            </p>
+            <ul class="list-disc pl-6 text-sm text-slate-300 space-y-1">
+                <li>El objetivo es identificar las áreas que requieren refuerzo.</li>
+                <li>La calificación es de tipo "aprobado" o "desaprobado".</li>
+            </ul>
+        </div>
+
+        <!-- Cronograma -->
+        <h3 class="text-white font-serif text-xl mb-3">Cronograma de exámenes 2026-1</h3>
+        <div class="overflow-hidden rounded border border-slate-700 mb-6">
+            <table class="w-full text-left text-sm text-slate-300">
+                <thead class="bg-slate-950 text-white">
+                    <tr>
+                        <th class="p-3">Fecha</th>
+                        <th class="p-3">Horario</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-700 bg-slate-900">
+                    <tr>
+                        <td class="p-3">Viernes 21 de noviembre de 2025</td>
+                        <td class="p-3">4:00 pm a 8:00 pm</td>
+                    </tr>
+                    <tr>
+                        <td class="p-3">Jueves 18 de diciembre de 2025</td>
+                        <td class="p-3">4:00 pm a 8:00 pm</td>
+                    </tr>
+                    <tr>
+                        <td class="p-3">Miércoles 21 de enero de 2026</td>
+                        <td class="p-3">9:30 am a 1:30 pm</td>
+                    </tr>
+                    <tr>
+                        <td class="p-3">Miércoles 18 de febrero de 2026</td>
+                        <td class="p-3">9:30 am a 1:30 pm</td>
+                    </tr>
+<tr>
+                        <td class="p-3">Miércoles 11 de marzo de 2026</td>
+                        <td class="p-3">9:30 am a 1:30 pm</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Notas finales -->
+        <div class="bg-slate-900/60 p-5 rounded border border-slate-700 text-sm text-slate-200 space-y-2">
+            <ul class="list-disc pl-6 space-y-1">
+                <li>Los alumnos que hayan aprobado Matemática y/o Comunicación en la Nivelación Universitaria no rinden el examen de la asignatura aprobada.</li>
+                <li>Se puede rendir cada examen hasta en dos oportunidades.</li>
+                <li>Quienes aprueban son exonerados del curso de ciclo cero correspondiente.</li>
+                <li>Si el alumno no se presenta al examen, se le matricula en el curso de ciclo cero de esa asignatura.</li>
+            </ul>
+        </div>
+    </div>`
+},
+            // VIII. CURSOS DE EXTENSIÓN
+VIII: {
+    title: "VIII. Cursos de Extensión",
+    icon: "plus-circle",
+    html: `
+    <div class="max-w-4xl mx-auto animate-[fadeIn_0.5s] text-center pt-10">
+        <i data-lucide="plus-circle" class="w-16 h-16 text-yellow-500 mx-auto mb-4"></i>
+        <h2 class="text-3xl text-white font-serif mb-4">VIII. Cursos de extensión</h2>
+        <p class="text-slate-300 mb-3">
+            La Universidad ofrece una variedad de cursos de extensión que puedes llevar durante tu carrera para
+            complementar tu formación académica y desarrollar habilidades específicas.
+        </p>
+        <p class="text-slate-300 mb-3">
+            Estos cursos también están disponibles para tus familiares y es posible acceder a ciertos descuentos,
+            según la política vigente de beneficios para la comunidad ESAN.
+        </p>
+        <a href="https://www.ue.edu.pe/extended-learning" target="_blank"
+           class="inline-block mt-4 text-yellow-500 hover:underline text-sm">
+            Ver más información sobre cursos de extensión
+        </a>
+    </div>`
+},
+
+            // IX. CONOCIMIENTO DEL IDIOMA INGLÉS
+IX: {
+    title: "IX. Idioma Inglés",
+    icon: "globe",
+    html: `
+    <div class="max-w-4xl mx-auto animate-[fadeIn_0.5s] text-center pt-10">
+        <i data-lucide="globe" class="w-16 h-16 text-blue-500 mx-auto mb-4"></i>
+        <h2 class="text-3xl text-white font-serif mb-4">IX. Conocimiento del idioma inglés</h2>
+
+        <p class="text-slate-300 mb-3">
+            Dominar el inglés abre oportunidades académicas y laborales, facilita estudios en el extranjero y
+            la colaboración con colegas de diferentes culturas.
+        </p>
+        <p class="text-slate-300 mb-3">
+            En tu carrera llevarás cursos dictados en inglés, por lo que es importante contar con un nivel adecuado
+            de dominio del idioma.
+        </p>
+        <p class="text-slate-300 mb-3">
+            Durante la semana de inducción puedes rendir el
+            <strong>Examen Clasificatorio de inglés</strong>, sin costo, para conocer tu nivel y recibir la orientación
+            correspondiente sobre los cursos que deberás llevar.
+        </p>
+        <p class="text-xs text-slate-400 mt-2">
+            Puedes revisar la guía completa del idioma inglés en el Centro de Idiomas ESAN: 
+            <a href="https://www.ue.edu.pe/centro-de-idiomas" target="_blank" class="text-yellow-400 hover:underline">
+                Ver más sobre Idioma Inglés
+            </a>.
+        </p>
+        <p class="text-xs text-slate-400 mt-2">
+            La Universidad cuenta con un Centro de Idiomas donde puedes reforzar o mejorar tu nivel de inglés.
+            Más información en el portal institucional, sección Centro de Idiomas.
+        </p>
+        <p class="text-xs text-slate-500 mt-2">
+            Consultas: 
+            <a href="mailto:matriculaidiomas@esan.edu.pe" class="text-yellow-400 hover:underline">matriculaidiomas@esan.edu.pe</a>
+        </p>
+    </div>`
+},
+
+
+// X. POSTERGACIÓN O TÉRMINO DE LOS ESTUDIOS
+X: {
+    title: "X. Reserva, Renuncia o Retiro",
+    icon: "briefcase",
+    html: `
+    <div class="max-w-5xl mx-auto animate-[fadeIn_0.5s]">
+        <h2 class="text-3xl text-white font-serif mb-6">
+            X. Postergación o término de los estudios de pregrado y reserva de admisión
+        </h2>
+
+        <div class="space-y-6">
+
+            <!-- Reserva de admisión -->
+            <div class="space-y-3">
+                <div class="glass p-6 rounded-xl border-t-4 border-yellow-500">
+                    <h3 class="font-bold text-white text-lg mb-2">Reserva de admisión</h3>
+                    <p class="text-sm text-slate-300 mb-2">
+                        El ingresante puede postergar el inicio de sus estudios hasta por
+                        <strong>dos periodos académicos consecutivos</strong> (un año).
+                    </p>
+                    <ul class="list-disc pl-6 text-xs text-slate-300 space-y-1">
+                        <li>Pago: <strong>S/ 300.00</strong> (no sujeto a devolución).</li>
+                        <li>
+                            Enviar nombre completo, DNI y datos del padre o apoderado a
+                            <a href="mailto:admisionpregrado_servicios@esan.edu.pe" class="text-yellow-400 hover:underline">
+                                admisionpregrado_servicios@esan.edu.pe
+                            </a>.
+                        </li>
+                        <li>Plazo límite: último día hábil del mes de inicio de matrículas.</li>
+                    </ul>
+                </div>
+
+                <div class="bg-blue-900/20 p-3 rounded border border-blue-500/30 text-[11px] text-blue-100">
+                    <div class="flex items-start gap-2">
+                        <i data-lucide="info" class="w-4 h-4 mt-0.5"></i>
+                        <p>
+                            <span class="font-semibold">Importante:</span>
+                            Si el ingresante no se matricula en ninguno de los dos periodos de reserva, esta caduca y deberá volver a postular. Al reincorporarse declara conocer y aceptar las disposiciones vigentes, incluida la posible actualización de malla, costos y reglamentos.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Renuncia a la vacante -->
+            <div class="space-y-3">
+                <div class="glass p-6 rounded-xl border-t-4 border-slate-500">
+                    <h3 class="font-bold text-white text-lg mb-2">Renuncia a la vacante</h3>
+                    <p class="text-sm text-slate-300 mb-2">
+                        Si el ingresante decide no iniciar estudios, puede renunciar a la vacante del proceso de admisión en curso.
+                    </p>
+                    <ul class="list-disc pl-6 text-xs text-slate-300 space-y-1">
+                        <li>La renuncia implica perder la plaza y el derecho de matrícula del periodo.</li>
+                        <li>
+                            Se solicita por correo a
+                            <a href="mailto:admisionpregrado_servicios@esan.edu.pe" class="text-yellow-400 hover:underline">
+                                admisionpregrado_servicios@esan.edu.pe
+                            </a>,
+                            indicando RENUNCIA DE VACANTE, nombre completo y DNI.
+                        </li>
+                        <li>Si es menor de edad, el correo debe ser enviado por el padre o apoderado.</li>
+                        <li>Plazo límite: último día hábil del mes de inicio de matrículas.</li>
+                    </ul>
+                </div>
+
+                <div class="bg-blue-900/20 p-3 rounded border border-blue-500/30 text-[11px] text-blue-100">
+                    <div class="flex items-start gap-2">
+                        <i data-lucide="info" class="w-4 h-4 mt-0.5"></i>
+                        <p>
+                            <span class="font-semibold">Importante:</span>
+                            La renuncia a la vacante es definitiva y no genera derecho a reserva ni prioridad en futuros procesos de admisión. Cualquier ingreso posterior deberá realizarse mediante un nuevo proceso de admisión regular.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Retiro definitivo -->
+            <div class="space-y-3">
+                <div class="glass p-6 rounded-xl border-t-4 border-red-600">
+                    <h3 class="font-bold text-white text-lg mb-2">Retiro definitivo</h3>
+                    <p class="text-sm text-slate-300 mb-2">
+                        Aplica para alumnos ya matriculados que cuentan con horario y deciden retirarse definitivamente de la Universidad.
+                    </p>
+                    <ul class="list-disc pl-6 text-xs text-slate-300 space-y-1">
+                        <li>
+                            Se solicita mediante carta dirigida al Área de Servicios Académicos, renunciando a la condición de alumno.
+                        </li>
+                        <li>Debe pagarse la deuda hasta las boletas vencidas a la fecha de la solicitud.</li>
+                        <li>
+                            No se acepta la reincorporación de un alumno con retiro definitivo; para volver a estudiar deberá postular nuevamente por admisión regular.
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="bg-blue-900/20 p-3 rounded border border-blue-500/30 text-[11px] text-blue-100">
+                    <div class="flex items-start gap-2">
+                        <i data-lucide="info" class="w-4 h-4 mt-0.5"></i>
+                        <p>
+                            <span class="font-semibold">Importante:</span>
+                            El retiro definitivo extingue la condición de alumno regular. La reincorporación solo es posible a través de un nuevo proceso de admisión y se rige por la malla curricular y los costos vigentes en el periodo de reingreso.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>`
+},
+
+
+// XI. DIRECTORIO
+XI: {
+    title: "XI. Directorio",
+    icon: "phone",
+    html: `
+    <div class="max-w-4xl mx-auto animate-[fadeIn_0.5s]">
+        <h2 class="text-3xl text-white font-serif mb-6">XI. Directorio</h2>
+
+        <div class="grid md:grid-cols-2 gap-4">
+            <div class="glass p-4 rounded border-2 border-yellow-500/70 flex items-start gap-4">
+                <div class="bg-slate-900 p-3 rounded text-yellow-500">
+                    <i data-lucide="wallet"></i>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold text-sm">Oficina de Finanzas</h4>
+                    <p class="text-xs text-slate-300">
+                        Correo: 
+                        <a href="mailto:finanzaspregrado@ue.edu.pe" class="text-yellow-400 hover:underline">
+                            finanzaspregrado@ue.edu.pe
+                        </a>
+                    </p>
+                    <p class="text-[11px] text-slate-400 mt-1">
+                        Teléfono: 317 7200 anexos 44406, 44331, 44329
+                    </p>
+                </div>
+            </div>
+
+            <div class="glass p-4 rounded border-2 border-blue-500/70 flex items-start gap-4">
+                <div class="bg-slate-900 p-3 rounded text-blue-500">
+                    <i data-lucide="book"></i>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold text-sm">Oficina de Servicios Académicos</h4>
+                    <p class="text-xs text-slate-300">
+                        Correo: 
+                        <a href="mailto:ssacad@ue.edu.pe" class="text-yellow-400 hover:underline">
+                            ssacad@ue.edu.pe
+                        </a>
+                    </p>
+                    <p class="text-[11px] text-slate-400 mt-1">
+                        Teléfono: 317 7200 anexos 44203, 44204
+                    </p>
+                </div>
+            </div>
+
+            <div class="glass p-4 rounded border-2 border-purple-500/70 flex items-start gap-4">
+                <div class="bg-slate-900 p-3 rounded text-purple-500">
+                    <i data-lucide="globe"></i>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold text-sm">Centro de Idiomas</h4>
+                    <p class="text-xs text-slate-300">
+                        Correo: 
+                        <a href="mailto:matriculaidiomas@esan.edu.pe" class="text-yellow-400 hover:underline">
+                            matriculaidiomas@esan.edu.pe
+                        </a>
+                    </p>
+                    <p class="text-[11px] text-slate-400 mt-1">
+                        Teléfono: 317 7200 anexo 44874
+                    </p>
+                </div>
+            </div>
+
+            <div class="glass p-4 rounded border-2 border-green-500/70 flex items-start gap-4">
+                <div class="bg-slate-900 p-3 rounded text-green-500">
+                    <i data-lucide="school"></i>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold text-sm">Centro Preuniversitario</h4>
+                    <p class="text-xs text-slate-300">
+                        Correo: 
+                        <a href="mailto:pre_uesan@esan.edu.pe" class="text-yellow-400 hover:underline">
+                            pre_uesan@esan.edu.pe
+                        </a>
+                    </p>
+                    <p class="text-[11px] text-slate-400 mt-1">
+                        Teléfono: 317 7200 anexo 44268
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <p class="text-center text-xs text-slate-500 mt-8">
+            Central telefónica ESAN University: 317 7200
+        </p>
+    </div>`
+},
+
+// XII. CALENDARIO ACADÉMICO 2026-1
+XII: {
+    title: "XII. Calendario Académico 2026-1",
+    icon: "calendar",
+    html: `
+    <div class="max-w-4xl mx-auto animate-[fadeIn_0.5s] pb-10">
+        <h2 class="text-3xl text-white font-serif mb-6">XII. Calendario académico 2026-1</h2>
+
+        <div class="relative border-l border-slate-700 ml-4 space-y-6">
+
+            <!-- 1. Matrícula virtual -->
+            <div class="relative pl-8">
+                <div class="absolute -left-1.5 top-1.5 w-3 h-3 bg-blue-500 rounded-full"></div>
+                <span class="text-blue-400 font-mono text-xs md:text-sm">
+                    Del jueves 5 al viernes 6 de marzo (09:00 a 17:00 hrs.) <br> Lunes 9 a martes 10 de marzo (09:00 a 17:00 hrs.)
+                </span>
+                <h3 class="text-white font-semibold text-lg">
+                    Matrícula virtual (de acuerdo con el orden por carrera, prioridad y horario publicado)
+                </h3>
+            </div>
+
+            <!-- 2. Matrícula extemporánea -->
+            <div class="relative pl-8">
+                <div class="absolute -left-1.5 top-1.5 w-3 h-3 bg-slate-500 rounded-full"></div>
+                <span class="text-slate-300 font-mono text-xs md:text-sm">
+                    Miércoles 11 de marzo (10:00 a 17:00 hors.)
+                </span>
+                <h3 class="text-white font-semibold text-lg">Matrícula extemporánea</h3>
+            </div>
+
+            <!-- 3. Matrícula de alumnos ingresantes (1) -->
+            <div class="relative pl-8">
+                <div class="absolute -left-1.5 top-1.5 w-3 h-3 bg-yellow-500 rounded-full"></div>
+                <span class="text-yellow-500 font-mono text-xs md:text-sm">
+                    Lunes 16 de marzo
+                </span>
+                <h3 class="text-white font-semibold text-lg">Matrícula de alumnos ingresantes (1)</h3>
+            </div>
+
+            <!-- 4. Inducción de estudiantes nuevos -->
+            <div class="relative pl-8">
+                <div class="bg-slate-800 p-4 rounded border border-yellow-500/30 ml-[-10px]">
+                    <span class="text-yellow-500 font-mono text-xs md:text-sm">
+                        Del lunes 16 al sábado 21 de marzo
+                    </span>
+                    <h3 class="text-white font-semibold text-lg">Inducción de estudiantes nuevos</h3>
+                    <p class="text-xs text-slate-400">
+                        Semana de bienvenida, charlas informativas y entrega de horarios.
+                    </p>
+                </div>
+            </div>
+
+            <!-- 5. Matrícula extemporánea para alumnos nuevos -->
+            <div class="relative pl-8">
+                <div class="absolute -left-1.5 top-1.5 w-3 h-3 bg-slate-500 rounded-full"></div>
+                <span class="text-slate-300 font-mono text-xs md:text-sm">
+                    Lunes 23 de marzo
+                </span>
+                <h3 class="text-white font-semibold text-lg">Matrícula extemporánea para alumnos nuevos</h3>
+            </div>
+
+            <!-- 6. Inicio de clases -->
+            <div class="relative pl-8">
+                <div class="absolute -left-1.5 top-1.5 w-3 h-3 bg-green-500 rounded-full"></div>
+                <span class="text-green-400 font-mono text-xs md:text-sm">
+                    Lunes 23 de marzo
+                </span>
+                <h3 class="text-white font-semibold text-lg">Inicio de clases</h3>
+            </div>
+
+            <!-- 7. Feriados del periodo (2) -->
+            <div class="relative pl-8">
+                <div class="absolute -left-1.5 top-1.5 w-3 h-3 bg-slate-400 rounded-full"></div>
+                <span class="text-slate-200 font-mono text-xs md:text-sm">
+                    2 al 4 abril, 1 mayo, 29 junio
+                </span>
+                <h3 class="text-white font-semibold text-lg">Feriados del periodo (2)</h3>
+                <p class="text-xs text-slate-400">
+                    Del jueves 2 al sábado 4 de abril (Semana Santa) <br> Viernes 1 de mayo (Día del trabajor) <br> Lunes 29 de junio (San Pedro y San Pablo).
+                </p>
+            </div>
+
+            <!-- 8. Plazo límite para retiro de curso -->
+            <div class="relative pl-8">
+                <div class="absolute -left-1.5 top-1.5 w-3 h-3 bg-slate-500 rounded-full"></div>
+                <span class="text-slate-300 font-mono text-xs md:text-sm">
+                    Viernes 29 de mayo
+                </span>
+                <h3 class="text-white font-semibold text-lg">Plazo límite para retiro de curso</h3>
+                <p class="text-xs text-slate-400">Hasta las 12:00 hrs.</p>
+            </div>
+
+            <!-- 9. Fecha límite para presentar la solicitud de cambio de carrera -->
+            <div class="relative pl-8">
+                <div class="absolute -left-1.5 top-1.5 w-3 h-3 bg-slate-500 rounded-full"></div>
+                <span class="text-slate-300 font-mono text-xs md:text-sm">
+                    Viernes 26 de junio
+                </span>
+                <h3 class="text-white font-semibold text-lg">
+                    Fecha límite para presentar la solicitud de cambio de carrera
+                </h3>
+                <p class="text-xs text-slate-400">Hasta las 12:00 hrs.</p>
+            </div>
+
+            <!-- 10. Plazo límite para retiro de ciclo -->
+            <div class="relative pl-8">
+                <div class="absolute -left-1.5 top-1.5 w-3 h-3 bg-slate-500 rounded-full"></div>
+                <span class="text-slate-300 font-mono text-xs md:text-sm">
+                    Viernes 3 de julio
+                </span>
+                <h3 class="text-white font-semibold text-lg">Plazo límite para retiro de ciclo</h3>
+                <p class="text-xs text-slate-400">Hasta las 17:00 hrs.</p>
+            </div>
+
+            <!-- 11. Último día de clases -->
+            <div class="relative pl-8">
+                <div class="absolute -left-1.5 top-1.5 w-3 h-3 bg-red-500 rounded-full"></div>
+                <span class="text-red-400 font-mono text-xs md:text-sm">
+                    Sábabado 11 de julio
+                </span>
+                <h3 class="text-white font-semibold text-lg">Último día de clases</h3>
+            </div>
+
+            <!-- 12. Evaluaciones de Rezagados (3) -->
+            <div class="relative pl-8">
+                <div class="absolute -left-1.5 top-1.5 w-3 h-3 bg-blue-500 rounded-full"></div>
+                <span class="text-blue-300 font-mono text-xs md:text-sm">
+                    Miércoles 15 de julio
+                </span>
+                <h3 class="text-white font-semibold text-lg">Evaluaciones de Rezagados (3)</h3>
+                <p class="text-xs text-slate-400">
+                    Según horarios programados y publicados en la UE virtual.
+                </p>
+            </div>
+
+            <!-- 13. Publicación de notas de rezagados -->
+            <div class="relative pl-8">
+                <div class="absolute -left-1.5 top-1.5 w-3 h-3 bg-blue-400 rounded-full"></div>
+                <span class="text-blue-200 font-mono text-xs md:text-sm">
+                    Viernes 17 de julio
+                </span>
+                <h3 class="text-white font-semibold text-lg">
+                    Publicación de notas de evaluaciones de rezagados
+                </h3>
+            </div>
+
+            <!-- 14. Devolución de Evaluaciones Finales -->
+            <div class="relative pl-8">
+                <div class="absolute -left-1.5 top-1.5 w-3 h-3 bg-blue-400 rounded-full"></div>
+                <span class="text-blue-200 font-mono text-xs md:text-sm">
+                    Según horarios programados y publicados en la UE virtual
+                </span>
+                <h3 class="text-white font-semibold text-lg">Devolución de Evaluaciones Finales</h3>
+            </div>
+
+            <!-- 15. Publicación de primera revisión de evaluación final y evaluaciones a rezagados -->
+            <div class="relative pl-8">
+                <div class="absolute -left-1.5 top-1.5 w-3 h-3 bg-blue-400 rounded-full"></div>
+                <span class="text-blue-200 font-mono text-xs md:text-sm">
+                    Viernes 17 de julio
+                </span>
+                <h3 class="text-white font-semibold text-lg">
+                    Publicación de primera revisión de evaluación final y evaluaciones de rezagados
+                </h3>
+            </div>
+
+            <!-- 16. Plazo para la presentación de solicitudes de segunda revisión de evaluación final y evaluaciones de rezagados (4) -->
+            <div class="relative pl-8">
+                <div class="absolute -left-1.5 top-1.5 w-3 h-3 bg-blue-400 rounded-full"></div>
+                <span class="text-blue-200 font-mono text-xs md:text-sm">
+                    Viernes 17 de julio
+                </span>
+                <h3 class="text-white font-semibold text-lg">
+                    Plazo para la presentación de solicitudes de segunda revisión de evaluación final y evaluación de rezagados (4)
+                </h3>
+                <p class="text-xs text-slate-400">
+                    A partir de las 09:00 hrs. hasta las 18:00 hrs.
+                </p>
+            </div>
+
+
+            <!-- 17. Publicación de segunda revisión de evaluación final y evaluaciones de rezagados -->
+            <div class="relative pl-8">
+                <div class="absolute -left-1.5 top-1.5 w-3 h-3 bg-yellow-500 rounded-full"></div>
+                <span class="text-yellow-500 font-mono text-xs md:text-sm">
+                    Lunes 20 de julio
+                </span>
+                <h3 class="text-white font-semibold text-lg">
+                    Publicación de segunda revisión de evaluación final y evaluaciones de rezagados
+                </h3>
+            </div>
+
+            <!-- 18. Cierre de actas del periodo 2026-1 (5) -->
+            <div class="relative pl-8">
+                <div class="absolute -left-1.5 top-1.5 w-3 h-3 bg-yellow-500 rounded-full"></div>
+                <span class="text-yellow-500 font-mono text-xs md:text-sm">
+                    Lunes 20 de julio
+                </span>
+                <h3 class="text-white font-semibold text-lg">
+                    Cierre de actas del periodo 2026-1 (5)
+                </h3>
+            </div>
+
+        </div>
+
+        <div class="bg-slate-900/60 p-4 rounded border border-slate-700 text-xs text-slate-300 space-y-1 mt-8">
+            <p>(1) Excepcionalmente se permitirá matrícula extemporánea de alumnos ingresantes hasta el 30 de marzo.</p>
+            <p>(2) Durante los feriados del periodo se suspenden las actividades académicas y de complemento curricular.</p>
+            <p>(3) Las evaluaciones de rezagados solo se aplican a alumnos que cuenten con autorización previa.</p>
+            <p>(4) Las solicitudes de primer y segundo reclamo se presentan de acuerdo con el procedimiento establecido por la oficina de Servicios Académicos. No se aceptan solicitudes fuera de la fecha.</p>
+            <p>(5) Se suspende la atención a alumnos desde el 25 de julio al 1 de agosto de 2026.</p>
+            <p>(6) Este calendario puede ajustarse de acuerdo con disposiciones de la Universidad.</p>
+        </div>
+    </div>`
+}
+};
+
+
+           
+
+        // --- NAVEGACIÓN ---
+        function renderMenu() {
+            const container = document.getElementById('menu-container');
+            const keys = Object.keys(db).filter(k => k !== 'welcome');
+            container.innerHTML = keys.map(key => `
+                <button onclick="renderContent('${key}')" id="btn-${key}" class="w-full text-left px-6 py-3 text-slate-300 text-[13px] font-semibold tracking-wide hover:text-white hover:bg-slate-800 transition flex items-center gap-3">
+                    <i data-lucide="${db[key].icon}" class="w-4 h-4"></i> ${db[key].title}
+                </button>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function renderContent(key) {
+            const viewer = document.getElementById('viewer');
+            viewer.innerHTML = db[key].html;
+
+            document.querySelectorAll('#menu-container button').forEach(b => b.classList.remove('active-tab'));
+            const btn = document.getElementById(`btn-${key}`);
+            if (btn) btn.classList.add('active-tab');
+
+            lucide.createIcons();
+            viewer.scrollTop = 0;
+        }
+
+        // Buscador
+        document.getElementById('search').addEventListener('input', (e) => {
+            const val = e.target.value.toLowerCase();
+            if (val.length < 3) return;
+            const map = { 'matr': 'I', 'pago': 'II', 'cost': 'II', 'cobr': 'III', 'desc': 'IV', 'conv': 'V', 'nive': 'VI', 'exam': 'VII', 'exten': 'VIII', 'ingl': 'IX', 'tram': 'X', 'dire': 'XI', 'cale': 'XII', 'fecha': 'XII' };
+            for (let k in map) if (val.includes(k)) { renderContent(map[k]); break; }
+        });
+
+        // Iniciar
+        renderMenu();
+        renderContent('welcome');
+    </script>
+</body>
+</html>
